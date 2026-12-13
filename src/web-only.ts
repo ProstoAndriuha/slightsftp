@@ -14,9 +14,11 @@ import { AcmeManager } from './acme';
 import { EmailNotifier } from './email-notify';
 import { errorMessage } from './service-errors';
 
-// `web-only.js --stop`: ask the server running with the same SLIGHTSFTP_CONTROL_PIPE to
-// shut down gracefully (the Windows service's stop command), then exit.
-if (process.argv.includes('--stop')) {
+// `web-only.js --version`: print the package version and exit before starting anything.
+if (process.argv.includes('--version')) {
+  console.log(require('../package.json').version);
+  process.exit(0);
+} else if (process.argv.includes('--stop')) {
   const pipe = process.env[CONTROL_PIPE_ENV];
   if (!pipe) {
     console.error(`--stop needs ${CONTROL_PIPE_ENV}`);

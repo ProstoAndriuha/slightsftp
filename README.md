@@ -116,6 +116,12 @@ Run **one container per data volume**: the configuration is a SQLite database, s
 instances must not share `/data`. Sign-ins to the web GUI and the file portal are stored
 in it, so restarting or updating the container does not sign anyone out.
 
+To print the installed version without starting the server:
+
+```bash
+docker run --rm ghcr.io/slightlabs/slightsftp --version
+```
+
 ## Installation
 
 Download the installer for Windows (.msi), macOS (.dmg) or Linux (.AppImage, .deb) from
