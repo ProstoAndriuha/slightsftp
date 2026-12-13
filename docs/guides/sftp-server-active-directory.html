@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SFTP server with Active Directory sign-in - SLightSFTP</title>
+    <meta name="description" content="Let people sign in to your SFTP, FTPS and WebDAV server with their Windows domain password: connect SLightSFTP to Active Directory or any LDAP directory.">
+    <link rel="canonical" href="https://slightsftp.download/guides/sftp-server-active-directory.html">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SLightSFTP">
+    <meta property="og:title" content="SFTP server with Active Directory sign-in - SLightSFTP">
+    <meta property="og:description" content="Let people sign in to your SFTP, FTPS and WebDAV server with their Windows domain password: connect SLightSFTP to Active Directory or any LDAP directory.">
+    <meta property="og:url" content="https://slightsftp.download/guides/sftp-server-active-directory.html">
+    <meta property="og:image" content="https://slightsftp.download/images/dashboard.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../css/styles.css?v=1.15.0">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="logo"><a href="../index.html"><img src="/icon.svg" alt="" width="28" height="28">SLightSFTP</a></div>
+                <ul class="nav-links">
+                    <li><a href="../index.html#features">Features</a></li>
+                    <li><a href="../compare.html">Compare</a></li>
+                    <li><a href="../guides/index.html">Guides</a></li>
+                    <li><a href="../index.html#documentation">Documentation</a></li>
+                    <li><a href="../index.html#installation">Download</a></li>
+                    <li><a href="https://github.com/slightlabs/slightsftp" target="_blank">GitHub</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <section class="page-header">
+        <div class="container">
+            <h1>SFTP with Active Directory sign-in</h1>
+            <p>Domain passwords for SFTP, FTPS, WebDAV and the file portal</p>
+        </div>
+    </section>
+
+    <main class="guide">
+        <div class="container guide-body">
+
+            <p class="guide-lead">Let people sign in to your SFTP server with their Windows domain password. SLightSFTP checks the
+            password against Active Directory (or any LDAP directory, such as OpenLDAP or FreeIPA), so there is no second password
+            to remember or reset. When someone leaves and their account is disabled in the directory, they can no longer sign in here either.</p>
+
+            <h2>How it works</h2>
+            <ul>
+                <li>Only the <strong>password check</strong> goes to the directory. Each person still has a SLightSFTP user with the same name,
+                    and that is where their folders, permissions, quota and speed limits are set.</li>
+                <li>It applies everywhere the user signs in with a password: SFTP, FTP and FTPS, WebDAV, the browser file portal and the web
+                    admin GUI. SSH keys keep working as before.</li>
+                <li>Users whose password is checked by <em>This server</em> are unaffected, so you can mix directory users with local
+                    accounts for partners and scripts.</li>
+            </ul>
+
+            <h2>1. Connect to the directory</h2>
+            <p>In SLightSFTP, open <em>Security</em> and scroll to <strong>Directory Sign-in (LDAP / Active Directory)</strong>.</p>
+            <ul>
+                <li><strong>Server URL:</strong> <code>ldaps://dc01.example.com</code> (port 636). If your domain controllers only offer plain
+                    LDAP, use <code>ldap://dc01.example.com</code> and tick <strong>Use StartTLS</strong>. Without either, passwords
+                    cross the network unencrypted.</li>
+                <li><strong>Base DN:</strong> where to look for users, for example <code>DC=example,DC=com</code>, or a narrower
+                    <code>OU=Staff,DC=example,DC=com</code>.</li>
+                <li><strong>Service account DN and password:</strong> an account that can search the directory, for example
+                    <code>CN=svc-sftp,OU=Service,DC=example,DC=com</code>. Any ordinary domain user can read the directory, so it needs
+                    no extra rights; give it a long password that never expires. Leave both empty if your directory allows anonymous
+                    searches.</li>
+                <li><strong>User filter:</strong> the default finds a person by <code>sAMAccountName</code> (<code>alice</code>),
+                    <code>userPrincipalName</code> (<code>alice@example.com</code>) or <code>uid</code> (OpenLDAP). To allow only members
+                    of one group, for example:
+                    <pre><code>(&amp;(objectClass=person)(sAMAccountName={username})(memberOf=CN=SFTP Users,OU=Groups,DC=example,DC=com))</code></pre></li>
+                <li>Keep <strong>Verify the server's TLS certificate</strong> ticked. If your domain uses its own certificate authority,
+                    the computer running SLightSFTP needs to trust it.</li>
+            </ul>
+            <p>Click <strong>Test connection</strong>, which signs in with the service account, then tick <em>Enabled</em> and
+            <strong>Save</strong>.</p>
+
+            <h2>2. Add the users</h2>
+            <ol>
+                <li>Under <em>Users</em>, add a user with the person's directory sign-in name, such as <code>alice</code>.</li>
+                <li>Under <em>More options</em>, set <strong>Password checked by</strong> to <em>Directory (LDAP / Active Directory)</em>.
+                    The password field no longer matters for this user.</li>
+                <li>Give them their folders and permissions as usual, or put them in a <em>group</em> that already has them.</li>
+            </ol>
+            <p>To add many people at once, use the <a href="../api.html">REST API</a> with a token from <em>Security → API Tokens</em>:</p>
+            <pre><code>for u in alice bob carol; do
+  curl -k -H "Authorization: Bearer sst_…" -H "Content-Type: application/json" \
+       -d "{\"username\":\"$u\",\"authSource\":\"ldap\"}" https://localhost:3000/api/users
+done</code></pre>
+
+            <h2>3. Try it</h2>
+            <p>Connect with an SFTP client as <code>alice</code> with her domain password:</p>
+            <pre><code>sftp -P 2222 alice@your-server</code></pre>
+            <p>If the sign-in is refused, the <em>Activity Log</em> shows the attempt. The usual causes are a user filter that does not match
+            (try the person's <code>sAMAccountName</code>), the account being disabled or its password expired in the directory, or the
+            directory's certificate not being trusted. See <a href="../troubleshooting.html">Troubleshooting</a>.</p>
+
+            <h2>Good to know</h2>
+            <ul>
+                <li>Failed directory sign-ins count towards SLightSFTP's brute-force ban (by default, 5 failures from one address in
+                    10 minutes, set under <em>Security</em>). Keep that below your domain's account lockout threshold, so a password-guessing
+                    script is stopped here before it locks the person's account in Active Directory.</li>
+                <li>For the browser admin GUI and portal you can also use <a href="microsoft-365-google-sign-in.html">single sign-on with
+                    Microsoft Entra ID</a>, which adds Microsoft's multi-factor sign-in. SFTP clients keep using the directory password.</li>
+                <li>Directory group membership does not create users or set folders by itself; SLightSFTP groups do that.</li>
+            </ul>
+
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024–2026 SLightSFTP. Free & Open Source MIT License.</p>
+            <div class="footer-links">
+                <a href="https://github.com/slightlabs/slightsftp" target="_blank">GitHub</a>
+                <a href="https://github.com/slightlabs/slightsftp/issues" target="_blank">Issues</a>
+                <a href="https://github.com/slightlabs/slightsftp/blob/master/LICENSE" target="_blank">MIT License</a>
+                <a href="https://github.com/slightlabs/slightsftp" target="_blank">⭐ Star on GitHub</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

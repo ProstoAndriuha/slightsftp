@@ -47,6 +47,9 @@ describe('package manifests', () => {
     expect(cask).toContain(`arm:   "${'b'.repeat(64)}"`);
     expect(cask).toContain(`intel: "${'c'.repeat(64)}"`);
     expect(cask).toContain('SLightSFTP-#{version}-#{arch}.dmg');
+    // unsigned app: tell people how to get past Gatekeeper
+    expect(cask).toContain('xattr -dr com.apple.quarantine /Applications/SLightSFTP.app');
+    expect(cask.trim().endsWith('end')).toBe(true);
   });
 
   test('the artifact names match what electron-builder produces', () => {

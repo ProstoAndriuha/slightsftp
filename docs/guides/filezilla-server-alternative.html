@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Move from FileZilla Server to SFTP - SLightSFTP</title>
+    <meta name="description" content="The free FileZilla Server has no SFTP. Move your FileZilla Server users, groups and mount points to SLightSFTP, a free SFTP, FTPS and WebDAV server with a GUI.">
+    <link rel="canonical" href="https://slightsftp.download/guides/filezilla-server-alternative.html">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="SLightSFTP">
+    <meta property="og:title" content="Move from FileZilla Server to SFTP - SLightSFTP">
+    <meta property="og:description" content="The free FileZilla Server has no SFTP. Move your FileZilla Server users, groups and mount points to SLightSFTP, a free SFTP, FTPS and WebDAV server with a GUI.">
+    <meta property="og:url" content="https://slightsftp.download/guides/filezilla-server-alternative.html">
+    <meta property="og:image" content="https://slightsftp.download/images/dashboard.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="../css/styles.css?v=1.15.0">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="logo"><a href="../index.html"><img src="/icon.svg" alt="" width="28" height="28">SLightSFTP</a></div>
+                <ul class="nav-links">
+                    <li><a href="../index.html#features">Features</a></li>
+                    <li><a href="../compare.html">Compare</a></li>
+                    <li><a href="../guides/index.html">Guides</a></li>
+                    <li><a href="../index.html#documentation">Documentation</a></li>
+                    <li><a href="../index.html#installation">Download</a></li>
+                    <li><a href="https://github.com/slightlabs/slightsftp" target="_blank">GitHub</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <section class="page-header">
+        <div class="container">
+            <h1>Moving from FileZilla Server</h1>
+            <p>Keep your users and folders, and add SFTP for free</p>
+        </div>
+    </section>
+
+    <main class="guide">
+        <div class="container guide-body">
+
+            <p class="guide-lead">The free FileZilla Server speaks FTP and FTPS, but not SFTP: that is only in its paid edition. If your
+            partners, scanners or scripts need SFTP, or you want a browser admin page, share links or Docker, SLightSFTP does all of that
+            for free. This guide maps what you set up in FileZilla Server to SLightSFTP, and moves you over without downtime.</p>
+
+            <h2>What maps to what</h2>
+            <div class="table-scroll">
+            <table class="compare-table">
+                <thead><tr><th>FileZilla Server</th><th>SLightSFTP</th></tr></thead>
+                <tbody>
+                    <tr><td>Server listeners (address, port, FTP or FTPS)</td><td><em>Listeners</em>: SFTP, FTP or FTPS, each on its own port</td></tr>
+                    <tr><td>Users</td><td><em>Users</em>, with a password and/or SSH keys</td></tr>
+                    <tr><td>Groups</td><td><em>Groups</em>: folders and permissions shared by their members</td></tr>
+                    <tr><td>Mount points (virtual path → native path)</td><td>Virtual paths on the user's or group's <em>Folders</em> tab</td></tr>
+                    <tr><td>Access mode (read only / read + write) and per-mount rights</td><td>Per-folder read, write, append, delete, list, create folder and rename</td></tr>
+                    <tr><td>Speed limits</td><td>Upload and download limits on the user's <em>Limits</em> tab</td></tr>
+                    <tr><td>Filters (IP allow and deny)</td><td>Allowed IP addresses per user, and automatic bans after failed sign-ins</td></tr>
+                    <tr><td>FTP over TLS certificate, Let's Encrypt</td><td><em>Security → Certificate</em>, with Let's Encrypt renewed automatically</td></tr>
+                    <tr><td>Windows service</td><td><em>Listeners → Windows service</em>, one click</td></tr>
+                </tbody>
+            </table>
+            </div>
+            <p>SLightSFTP's FTPS is <em>explicit</em> TLS (<code>AUTH TLS</code> on the normal FTP port), which is what FileZilla Server
+            uses by default. If some clients use implicit FTPS on port 990, switch them to explicit FTPS or to SFTP.</p>
+
+            <h2>1. Install SLightSFTP next to FileZilla Server</h2>
+            <p>Both can run on the same machine while you move over. Follow <a href="windows-sftp-server.html">Set up an SFTP server on
+            Windows</a> to install SLightSFTP and sign in. Its listeners start on ports 2222 (SFTP) and 2121 (FTP), so they don't clash
+            with FileZilla Server on port 21.</p>
+
+            <h2>2. Recreate your groups and users</h2>
+            <ol>
+                <li>For each FileZilla <strong>group</strong>, create a group under <em>Groups</em> and add its mount points as folders: the
+                    virtual path (such as <code>/</code> or <code>/reports</code>) and the Windows folder it points to, with the same
+                    rights.</li>
+                <li>For each <strong>user</strong>, create a user and add them to their groups; the listeners they may use come from the group, or from the user's
+                    <em>Access</em> tab. Add any
+                    mount points that only that user had on their <em>Folders</em> tab.</li>
+                <li>Copy over speed limits and IP filters where you had them.</li>
+            </ol>
+            <p><strong>Passwords can't be copied:</strong> FileZilla Server stores them as one-way hashes, as SLightSFTP does. Give people
+            new passwords, or use this move to switch partners to SSH keys. If your staff sign in with domain accounts, let them use their
+            <a href="sftp-server-active-directory.html">Active Directory password</a> instead.</p>
+
+            <h2>3. Test, then switch the ports</h2>
+            <ol>
+                <li>Connect to SLightSFTP's FTP listener on port 2121 (and SFTP on 2222) with a couple of real accounts and check they see
+                    the right folders.</li>
+                <li>Stop the FileZilla Server service, then change SLightSFTP's FTP listener to port <strong>21</strong>, so existing
+                    clients keep working without any change on their side.</li>
+                <li>Allow the SFTP port in Windows Firewall, and tell partners they can now connect with SFTP. Port 22 is the standard; see
+                    <a href="windows-sftp-server.html#port">using port 22</a>.</li>
+                <li>When nobody has used FileZilla Server for a while, uninstall it.</li>
+            </ol>
+
+            <h2>What you get on top</h2>
+            <ul>
+                <li><strong>SFTP</strong> with modern algorithms, password or SSH key sign-in, and two-factor sign-in for the admin GUI.</li>
+                <li>A <strong>browser file portal</strong> and <a href="share-files-with-clients.html">share links</a>, so people without
+                    an FTP client can download and upload.</li>
+                <li>A <strong>browser admin GUI</strong>, <strong>WebDAV</strong>, an activity log with checksums, and folders that live in
+                    <a href="sftp-to-s3-azure.html">Amazon S3 or Azure Blob</a>.</li>
+                <li>It also runs on macOS, Linux and <a href="linux-sftp-server-docker.html">Docker</a>.</li>
+            </ul>
+            <p>See <a href="../compare.html">How SLightSFTP compares</a> for a feature table.</p>
+
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024–2026 SLightSFTP. Free & Open Source MIT License.</p>
+            <div class="footer-links">
+                <a href="https://github.com/slightlabs/slightsftp" target="_blank">GitHub</a>
+                <a href="https://github.com/slightlabs/slightsftp/issues" target="_blank">Issues</a>
+                <a href="https://github.com/slightlabs/slightsftp/blob/master/LICENSE" target="_blank">MIT License</a>
+                <a href="https://github.com/slightlabs/slightsftp" target="_blank">⭐ Star on GitHub</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

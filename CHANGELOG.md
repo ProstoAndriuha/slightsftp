@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.16.4 — 2026-12-13
+
+### Added
+- Homebrew: `brew install --cask slightlabs/slightsftp/slightsftp`. Each release updates the tap, and
+  the cask explains how to open the app while it is not notarized.
+- Guides: [SFTP with Active Directory sign-in](https://slightsftp.download/guides/sftp-server-active-directory.html)
+  and [Moving from FileZilla Server](https://slightsftp.download/guides/filezilla-server-alternative.html).
+
 ## v1.16.3 — 2026-12-13
 
 ### Changed
