@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.16.3 — 2026-12-13
+
+### Changed
+- Dependency updates: AWS SDK for S3 3.1186.0, nodemailer 10.6.4.
+
 ## v1.16.2 — 2026-12-13
 
 ### Changed

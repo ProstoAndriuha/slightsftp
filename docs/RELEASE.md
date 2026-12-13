@@ -91,8 +91,8 @@ The main homebrew-cask repository asks for a notarized app and some popularity f
 
 ```bash
 sha256sum -c SHA256SUMS --ignore-missing
-gh attestation verify SLightSFTP-1.16.2-setup.msi --repo slightlabs/slightsftp
-cosign verify ghcr.io/slightlabs/slightsftp:1.16.2 \
+gh attestation verify SLightSFTP-1.16.3-setup.msi --repo slightlabs/slightsftp
+cosign verify ghcr.io/slightlabs/slightsftp:1.16.3 \
   --certificate-identity-regexp 'https://github.com/slightlabs/slightsftp/.github/workflows/release.yml@.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
