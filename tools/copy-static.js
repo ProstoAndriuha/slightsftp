@@ -12,6 +12,7 @@ const dist = path.join(root, 'dist');
 
 const FILES = [
   ['assets/icon.png', 'assets/icon.png'],
+  ['assets/icon.svg', 'assets/icon.svg'],
   ['src/index.html', 'index.html'],
   ['src/login.html', 'login.html'],
   ['src/admin.html', 'admin.html'],

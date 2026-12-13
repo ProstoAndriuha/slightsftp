@@ -127,6 +127,16 @@ describe('WebServer REST API', () => {
       expect(res.headers.location).toBe('/login');
     });
 
+    test('GET /assets/icon.svg — the favicon loads without signing in', async () => {
+      const fsMock = require('fs');
+      fsMock.existsSync.mockImplementation(jest.requireActual('fs').existsSync);
+      const fresh = new WebServer(mockDb, mockSM, 0).getApp();
+      fsMock.existsSync.mockImplementation(() => true);
+      const res = await request(fresh).get('/assets/icon.svg');
+      expect(res.status).toBe(200);
+      expect(res.headers['content-type']).toContain('image/svg+xml');
+    });
+
     test('GET /admin — returns 404 (route not exposed in current web server)', async () => {
       const res = await request(app).get('/admin');
       expect(res.status).toBe(404);

@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.16.2 — 2026-12-13
+
+### Changed
+- A new, simpler app icon: a folder with transfer arrows in the admin screen's indigo. It is drawn
+  from one SVG (`assets/icon.svg`, rebuilt into every size with `node tools/generate-icons.js`), so
+  it stays sharp in the launcher, taskbar and tray. The web admin, file portal and website show it
+  as the browser tab icon.
+
 ## v1.16.1 — 2026-12-13
 
 ### Fixed

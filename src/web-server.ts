@@ -256,7 +256,9 @@ export class WebServer {
     this.app.use(cookieParser());
 
     // Serve static files from src directory (HTML, CSS, JS)
-    this.app.use('/assets', express.static(path.join(__dirname, 'assets')));
+    // dist/assets in a build; the top-level assets/ when run from src/ (tests)
+    const assetsDir = [path.join(__dirname, 'assets'), path.join(__dirname, '..', 'assets')].find(d => fs.existsSync(d));
+    if (assetsDir) this.app.use('/assets', express.static(assetsDir));
   }
 
   private generateSessionId(): string {

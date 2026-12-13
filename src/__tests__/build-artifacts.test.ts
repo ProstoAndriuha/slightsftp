@@ -15,6 +15,7 @@ describe('Build Artifact Contracts', () => {
       expect(copier).toContain(`['src/${file}', '${file}']`);
     }
     expect(copier).toContain("['assets/icon.png', 'assets/icon.png']");
+    expect(copier).toContain("['assets/icon.svg', 'assets/icon.svg']");
   });
 
   test('packaging config includes all GUI source files', () => {
@@ -40,6 +41,32 @@ describe('App icon', () => {
       const png = fs.readFileSync(file);
       expect(png.readUInt32BE(16)).toBe(size); // IHDR width
       expect(png.readUInt32BE(20)).toBe(size); // IHDR height
+    }
+  });
+
+  test('every icon file is generated from assets/icon.svg and present', () => {
+    expect(fs.readFileSync(path.join(root, 'assets', 'icon.svg'), 'utf8')).toContain('<svg');
+    // the Windows installer icon is committed, not built in CI
+    expect(pkg.build.win.icon).toBe('build/icon.ico');
+    for (const ico of ['build/icon.ico', 'assets/icon.ico']) {
+      const buf = fs.readFileSync(path.join(root, ico));
+      expect(buf.readUInt16LE(2)).toBe(1); // ICO type
+      expect(buf.readUInt16LE(4)).toBeGreaterThanOrEqual(5); // 16..256 px
+    }
+    const big = fs.readFileSync(path.join(root, 'assets', 'icon.png'));
+    expect(big.readUInt32BE(16)).toBe(1024);
+    // the website uses the same drawing
+    expect(fs.readFileSync(path.join(root, 'docs', 'icon.svg'), 'utf8'))
+      .toBe(fs.readFileSync(path.join(root, 'assets', 'icon.svg'), 'utf8'));
+    // the old raster sources and scripts are gone
+    for (const old of ['assets/icon-source.png', 'build/icon-source.png', 'tools/convert-icon.js', 'tools/setup-icon.ps1']) {
+      expect(fs.existsSync(path.join(root, old))).toBe(false);
+    }
+  });
+
+  test('every GUI page has the favicon', () => {
+    for (const page of ['index.html', 'login.html', 'portal.html', 'share.html']) {
+      expect(fs.readFileSync(path.join(root, 'src', page), 'utf8')).toContain('<link rel="icon" href="/assets/icon.svg"');
     }
   });
 

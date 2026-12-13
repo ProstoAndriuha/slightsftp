@@ -10,8 +10,7 @@ never ship in the desktop packages or the Docker image.
 | `npm run tools:build && node dist-tools/tools/test-vp-permissions.js` | Checks virtual-path permissions against a running server |
 | `npm run tools:build && node dist-tools/tools/server-only.js` | Starts the listeners without any GUI |
 | `node tools/production-sbom.js > sbom.cdx.json` | CycloneDX SBOM of the shipped dependencies (used by the release workflow) |
-| `node tools/convert-icon.js` | Regenerates `build/icon.ico` (Windows installer icon) from `assets/icon.png` |
-| `tools/setup-icon.ps1` | Windows: builds all icon formats from `assets/icon-source.png` |
+| `node tools/generate-icons.js` | Builds every app icon (PNG sizes for Linux, `.ico` for Windows, 1024 px for macOS) from `assets/icon.svg`; commit the results |
 | `npm run test:auto` | Windows: starts a server, runs the test client against it, stops it (`tools/run-tests-with-server.ps1`) |
 
 ## Benchmarks

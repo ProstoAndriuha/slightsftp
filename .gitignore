@@ -11,7 +11,6 @@ Thumbs.db
 
 # Build artifacts
 release/
-build/icon.ico
 coverage/
 
 # Config and data
