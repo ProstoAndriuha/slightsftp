@@ -119,7 +119,7 @@ in it, so restarting or updating the container does not sign anyone out.
 To print the installed version without starting the server:
 
 ```bash
-docker run --rm ghcr.io/slightlabs/slightsftp --version
+docker run --rm ghcr.io/slightlabs/slightsftp node /app/dist/web-only.js --version
 ```
 
 ## Installation
