@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.16.5 — 2026-12-14
+
+### Added
+- `node dist/web-only.js --version` prints the version and exits without starting the server; in
+  Docker: `docker run --rm ghcr.io/slightlabs/slightsftp node /app/dist/web-only.js --version`
+  (#34, thanks @ProstoAndriuha).
+
+### Fixed
+- Share links: screen readers now announce the password field on a password-protected link as
+  "Password" (#35, thanks @ProstoAndriuha).
+
 ## v1.16.4 — 2026-12-13
 
 ### Added
