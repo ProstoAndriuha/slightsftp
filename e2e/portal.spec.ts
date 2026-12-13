@@ -141,10 +141,12 @@ test('shares a file with a password-protected link that works in another browser
   const visitor = await (await browser.newContext({ acceptDownloads: true })).newPage();
   await visitor.goto(url);
   await expect(visitor.getByText('This link is password protected')).toBeVisible();
-  await visitor.fill('#sharePassword', 'nope');
+  const passwordInput = visitor.getByLabel('Password');
+  await expect(passwordInput).toBeVisible();
+  await passwordInput.fill('nope');
   await visitor.getByRole('button', { name: 'Unlock' }).click();
   await expect(visitor.locator('#lockError')).toHaveText('Wrong password');
-  await visitor.fill('#sharePassword', 'letmein');
+  await passwordInput.fill('letmein');
   await visitor.getByRole('button', { name: 'Unlock' }).click();
   await expect(visitor.locator('#fileName')).toHaveText('welcome.txt');
   await expect(visitor.locator('#fileMeta')).toContainText('Shared by pam');
