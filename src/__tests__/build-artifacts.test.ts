@@ -28,6 +28,41 @@ describe('Build Artifact Contracts', () => {
   });
 });
 
+describe('App icon', () => {
+  const root = process.cwd();
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+
+  test('the Linux packages ship the icon in sizes the hicolor theme looks up', () => {
+    // hicolor has no 1024x1024 folder: an icon only in that size shows as a generic gear
+    expect(pkg.build.linux.icon).toBe('build/icons');
+    for (const size of [16, 24, 32, 48, 64, 128, 256, 512]) {
+      const file = path.join(root, 'build', 'icons', `${size}x${size}.png`);
+      const png = fs.readFileSync(file);
+      expect(png.readUInt32BE(16)).toBe(size); // IHDR width
+      expect(png.readUInt32BE(20)).toBe(size); // IHDR height
+    }
+  });
+
+  test('the running window is linked to the launcher entry', () => {
+    expect(pkg.desktopName).toBe('slightsftp.desktop');
+    expect(pkg.build.linux.syncDesktopName).toBe(true);
+  });
+
+  test('the GUI loads the icon from dist/assets, which is inside the packaged app', () => {
+    // ../assets resolves outside dist/ and is missing from app.asar
+    for (const file of ['src/main.ts', 'src/web-server.ts', 'src/login.html']) {
+      expect(fs.readFileSync(path.join(root, file), 'utf8')).not.toContain('../assets');
+    }
+    expect(fs.readFileSync(path.join(root, 'src', 'login.html'), 'utf8')).toContain('src="assets/icon.png"');
+  });
+
+  test('the sign-in page hides the SSO button when SSO is off', () => {
+    // .btn-sso sets display: block, which beats the hidden attribute without this rule
+    const html = fs.readFileSync(path.join(root, 'src', 'login.html'), 'utf8');
+    expect(html).toMatch(/\.btn-sso\[hidden\][^{]*\{\s*display:\s*none/);
+  });
+});
+
 describe('Release contents', () => {
   const root = process.cwd();
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));

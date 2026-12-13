@@ -5,7 +5,28 @@ import { SFTPServer } from './sftp-server';
 import { FTPServer } from './ftp-server';
 import { Listener, ServerActivity } from './types';
 import logger from './logger';
-import { errorMessage } from './service-errors';
+import { errorCode, errorMessage } from './service-errors';
+
+/** Whether to move the old default listeners off ports 22 / 21 (see initializeDatabase). */
+export function shouldMigrateLegacyPorts(isPackaged: boolean, platform: NodeJS.Platform, uid: number | undefined): boolean {
+  if (!isPackaged) return true;
+  return platform === 'linux' && uid !== 0;
+}
+
+/**
+ * What to do when a listener cannot open its port, appended to the error: the
+ * bare EACCES / EADDRINUSE from Node does not say.
+ */
+export function listenErrorHint(err: unknown, port: number, platform: NodeJS.Platform = process.platform): string {
+  const code = errorCode(err);
+  if (code === 'EACCES' && port < 1024 && platform !== 'win32') {
+    return ` - only the system administrator can use ports below 1024; pick a port such as ${port === 22 ? 2222 : port === 21 ? 2121 : port + 8000} in the listener settings`;
+  }
+  if (code === 'EADDRINUSE') {
+    return ` - another program is already using port ${port}; pick a different port in the listener settings`;
+  }
+  return '';
+}
 
 export interface ActiveSession {
   sessionId: string;
@@ -112,7 +133,13 @@ export class ServerManager extends EventEmitter {
       this.emit('listener-error', listenerId, err);
     });
 
-    await server.start();
+    try {
+      await server.start();
+    } catch (err) {
+      const hint = listenErrorHint(err, listener.port);
+      if (hint && err instanceof Error) err.message += hint;
+      throw err;
+    }
     this.servers.set(listenerId, server);
   }
 

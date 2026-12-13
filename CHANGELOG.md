@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.16.1 — 2026-12-13
+
+### Fixed
+- Linux (.deb, AppImage): the app shows its own icon in the app launcher and dock instead of a
+  generic gear, and the open window is grouped under the launcher icon.
+- Desktop app: the logo in the sign-in window, and the window and tray icons, load in the installed
+  app (they only worked when run from source).
+- Linux desktop app: listeners still on ports 22 and 21 from an older version move to 2222 and 2121
+  when the app starts, since only root can use ports below 1024 on Linux.
+- A listener that cannot open its port says why: a port below 1024 needs the system administrator,
+  or another program already uses it.
+- Sign-in window: no empty button under *Sign In* when single sign-on is off.
+
 ## v1.16.0 — 2026-12-10
 
 ### Added

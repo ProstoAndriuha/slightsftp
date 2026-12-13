@@ -1,6 +1,6 @@
 {
   "name": "slightsftp",
-  "version": "1.16.0",
+  "version": "1.16.1",
   "description": "Multi-user FTP/SFTP server with GUI management",
   "main": "dist/main.js",
   "engines": {
@@ -50,6 +50,7 @@
     "https://github.com/sponsors/sujithsuranga",
     "https://buymeacoffee.com/sujithsuranga"
   ],
+  "desktopName": "slightsftp.desktop",
   "build": {
     "appId": "com.slightsftp.app",
     "productName": "SLightSFTP",
@@ -97,6 +98,8 @@
     "buildDependenciesFromSource": false,
     "linux": {
       "category": "Utility",
+      "icon": "build/icons",
+      "syncDesktopName": true,
       "maintainer": "Sujith Gunawardhane <sujithsg@gmail.com>"
     },
     "win": {

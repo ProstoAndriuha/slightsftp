@@ -2,7 +2,7 @@ import { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, dialog, shell } f
 import * as path from 'path';
 import * as fs from 'fs';
 import { DatabaseManager } from './database';
-import { ServerManager } from './server-manager';
+import { ServerManager, shouldMigrateLegacyPorts } from './server-manager';
 import { WebServer } from './web-server';
 import logger from './logger';
 import { requiresPasswordChange, validateNewPassword } from './password';
@@ -193,7 +193,7 @@ function createLoginWindow(): void {
       contextIsolation: true,
       sandbox: true
     },
-    icon: path.join(__dirname, '../assets/icon.png')
+    icon: path.join(__dirname, 'assets/icon.png')
   });
 
   lockNavigation(loginWindow);
@@ -223,7 +223,7 @@ function createWindow(): void {
       contextIsolation: true,
       sandbox: true
     },
-    icon: path.join(__dirname, '../assets/icon.png')
+    icon: path.join(__dirname, 'assets/icon.png')
   });
 
   // Create application menu
@@ -267,7 +267,7 @@ function createWindow(): void {
         {
           label: 'About',
           click: () => {
-            const iconPath = path.join(__dirname, '../assets/icon.png');
+            const iconPath = path.join(__dirname, 'assets/icon.png');
             let icon: Electron.NativeImage | undefined;
             
             if (fs.existsSync(iconPath)) {
@@ -314,7 +314,7 @@ function createWindow(): void {
 function createTray(): void {
   // Load application icon for tray
   let icon: Electron.NativeImage;
-  const iconPath = path.join(__dirname, '../assets/icon.png');
+  const iconPath = path.join(__dirname, 'assets/icon.png');
   
   if (fs.existsSync(iconPath)) {
     icon = nativeImage.createFromPath(iconPath);
@@ -491,9 +491,10 @@ async function initializeDatabase(): Promise<void> {
     logger.info('Default configuration created');
   }
 
-  // Development convenience: migrate legacy default ports to non-privileged values
-  // so local runs don't require sudo/root.
-  if (!app.isPackaged) {
+  // Older versions created the default listeners on ports 22 and 21. Move them to
+  // 2222 / 2121 where they could never start: in development, and on Linux unless
+  // running as root (only root may use ports below 1024 there).
+  if (shouldMigrateLegacyPorts(app.isPackaged, process.platform, process.getuid?.())) {
     for (const listener of db.getAllListeners()) {
       if (!listener.id) continue;
 
@@ -509,7 +510,7 @@ async function initializeDatabase(): Promise<void> {
           port: legacy,
           enabled: listener.enabled
         });
-        logger.info(`Migrated ${listener.name} port from ${listener.port} to ${legacy} for development`);
+        logger.info(`Migrated ${listener.name} port from ${listener.port} to ${legacy}`);
       }
     }
   }
